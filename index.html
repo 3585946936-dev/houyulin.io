@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=3.0, minimum-scale=0.8">
+<title>四季写实风景大转盘</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+
+:root{
+    --wheel-size: clamp(260px, 80vw, 380px);
+    --pointer-height: calc(var(--wheel-size) * 0.34);
+    --btn-size: calc(var(--wheel-size) * 0.205);
+    --item-width: calc(var(--wheel-size) * 0.28);
+    --item-font: clamp(10px, calc(var(--wheel-size) * 0.032), 14px);
+    --item-top: calc(var(--wheel-size) * 0.067);
+    --item-origin-y: calc(var(--wheel-size) / 2 - var(--item-top));
+}
+
+body{
+    min-height:100vh;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    padding-top: clamp(20px, 5vh, 40px);
+    font-family: "SimSun", "宋体", serif;
+    overflow:hidden;
+    transition:background 2.5s ease;
+    position:relative;
+}
+
+/* ========== 写实四季风景背景 ========== */
+body.spring{
+    background:
+        linear-gradient(180deg, 
+            #fce4ec 0%, 
+            #f8bbd0 25%, 
+            #e1bee7 50%, 
+            #c8e6c9 80%, 
+            #a5d6a7 100%);
+}
+body.spring::before{
+    content:"";
+    position:fixed;
+    bottom:0;
+    left:0;
+    width:100%;
+    height:40%;
+    background:linear-gradient(180deg, transparent, rgba(129,199,132,0.3));
+    pointer-events:none;
+    z-index:0;
+}
+
+body.summer{
+    background:
+        linear-gradient(180deg, 
+            #81d4fa 0%, 
+            #4fc3f7 30%, 
+            #81c784 65%, 
+            #4caf50 100%);
+}
+body.summer::before{
+    content:"";
+    position:fixed;
+    top:0;
+    left:0;
+    width:100%;
+    height:100%;
+    background:
+        radial-gradient(circle at 20% 15%, rgba(255,255,200,0.4) 0%, transparent 30%),
+        radial-gradient(circle at 75% 25%, rgba(255,255,180,0.3) 0%, transparent 25%);
+    pointer-events:none;
+    z-index:0;
+}
+
+body.autumn{
+    background:
+        linear-gradient(180deg, 
+            #ffcc80 0%, 
+            #ffa726 30%, 
+            #ff8a65 55%, 
+            #e65100 100%);
+}
+body.autumn::before{
+    content:"";
+    position:fixed;
+    bottom:0;
+    left:0;
+    width:100%;
+    height:50%;
+    background:linear-gradient(180deg, transparent, rgba(191,54,12,0.4));
+    pointer-events:none;
+    z-index:0;
+}
+
+body.winter{
+    background:
+        linear-gradient(180deg, 
+            #b0bec5 0%, 
+            #90a4ae 35%, 
+            #cfd8dc 70%, 
+            #eceff1 100%);
+}
+body.winter::before{
+    content:"";
+    position:fixed;
+    bottom:0;
+    left:0;
+    width:100%;
+    height:35%;
+    background:linear-gradient(180deg, transparent, rgba(255,255,255,0.5));
+    pointer-events:none;
+    z-index:0;
+}
+
+/* ========== 飘落元素 ========== */
+.fall-container{
+    position:fixed;
+    top:0;
+    left:0;
+    width:100%;
+    height:100%;
+    pointer-events:none;
+    z-index:15;
+}
+
+.sakura{
+    position:absolute;
+    top:-30px;
+    width:13px;
+    height:13px;
+    background: radial-gradient(circle at 35% 35%, #ffffff, #f8bbd0);
+    border-radius: 0 100% 0 100%;
+    opacity:0.9;
+    box-shadow: 0 0 4px rgba(255,182,193,0.5);
+    animation: wind-fall linear forwards;
+}
+
+.leaf-summer{
+    position:absolute;
+    top:-30px;
+    width:15px;
+    height:15px;
+    background: linear-gradient(135deg, #81c784, #388e3c);
+    border-radius: 50% 0 50% 0;
+    opacity:0.85;
+    animation: wind-fall linear forwards;
+}
+
+.maple-leaf{
+    position:absolute;
+    top:-30px;
+    width:17px;
+    height:17px;
+    background: linear-gradient(135deg, #ff8a65, #bf360c);
+    border-radius: 0 80% 0 80%;
+    opacity:0.9;
+    animation: wind-fall linear forwards;
+}
+
+.snow-big{
+    position:absolute;
+    top:-30px;
+    width:9px;
+    height:9px;
+    background: #ffffff;
+    border-radius:50%;
+    box-shadow: 0 0 8px rgba(255,255,255,0.9);
+    opacity:0.95;
+    animation: slow-fall linear forwards;
+}
+.snow-small{
+    position:absolute;
+    top:-30px;
+    width:4px;
+    height:4px;
+    background: #ffffff;
+    border-radius:50%;
+    opacity:0.75;
+    animation: fast-fall linear forwards;
+}
+
+@keyframes wind-fall{
+    0%{
+        transform: translateY(0) rotate(0deg) translateX(0);
+        opacity: 0;
+    }
+    10%{ opacity: 0.9; }
+    50%{
+        transform: translateY(50vh) rotate(360deg) translateX(30px);
+    }
+    90%{ opacity: 0.8; }
+    100%{
+        transform: translateY(105vh) rotate(720deg) translateX(-20px);
+        opacity: 0;
+    }
+}
+@keyframes slow-fall{
+    0%{
+        transform: translateY(0) translateX(8px);
+        opacity: 0;
+    }
+    15%{ opacity: 0.9; }
+    100%{
+        transform: translateY(105vh) translateX(-12px);
+        opacity: 0;
+    }
+}
+@keyframes fast-fall{
+    0%{
+        transform: translateY(0) translateX(-8px);
+        opacity: 0;
+    }
+    10%{ opacity: 0.7; }
+    100%{
+        transform: translateY(105vh) translateX(15px);
+        opacity: 0;
+    }
+}
+
+/* ========== 写实质感转盘 ========== */
+.wheel-box{
+    position:relative;
+    width: var(--wheel-size);
+    height: var(--wheel-size);
+    z-index:10;
+}
+.wheel-box::before{
+    content:"";
+    position:absolute;
+    top:-4px;
+    left:-4px;
+    width: calc(var(--wheel-size) + 8px);
+    height: calc(var(--wheel-size) + 8px);
+    border-radius:50%;
+    background: linear-gradient(135deg, #d7ccc8, #8d6e63, #d7ccc8);
+    z-index:-1;
+}
+
+.wheel{
+    width: var(--wheel-size);
+    height: var(--wheel-size);
+    border-radius:50%;
+    background:conic-gradient(
+        #d32f2f 0 calc(100%/10),
+        #f9a825 calc(100%/10) calc(200%/10),
+        #0288d1 calc(200%/10) calc(300%/10),
+        #2e7d32 calc(300%/10) calc(400%/10),
+        #4527a0 calc(400%/10) calc(500%/10),
+        #c2185b calc(500%/10) calc(600%/10),
+        #ef6c00 calc(600%/10) calc(700%/10),
+        #1565c0 calc(700%/10) calc(800%/10),
+        #00695c calc(800%/10) calc(900%/10),
+        #bf360c calc(900%/10) 100%
+    );
+    box-shadow: 
+        0 8px 32px rgba(0,0,0,0.25),
+        inset 0 2px 8px rgba(255,255,255,0.2),
+        inset 0 -4px 12px rgba(0,0,0,0.2);
+    position:relative;
+    overflow:hidden;
+}
+
+.wheel::after{
+    content:"";
+    position:absolute;
+    top:0;
+    left:0;
+    width:100%;
+    height:100%;
+    border-radius:50%;
+    background: 
+        radial-gradient(circle at 30% 25%, rgba(255,255,255,0.3) 0%, transparent 40%);
+    pointer-events:none;
+    z-index:2;
+}
+
+.item{
+    position:absolute;
+    left:50%;
+    top: var(--item-top);
+    width: var(--item-width);
+    margin-left: calc(var(--item-width) / -2);
+    text-align:center;
+    font-size: var(--item-font);
+    font-weight:bold;
+    color:#fff;
+    text-shadow: 0 1px 3px rgba(0,0,0,0.5);
+    transform-origin: center var(--item-origin-y);
+    user-select:none;
+    line-height:1.15;
+    word-break: break-all;
+    font-family: "SimSun", "宋体", serif;
+    z-index:3;
+}
+.i0{transform:rotate(18deg);}
+.i1{transform:rotate(54deg);}
+.i2{transform:rotate(90deg);}
+.i3{transform:rotate(126deg);}
+.i4{transform:rotate(162deg);}
+.i5{transform:rotate(198deg);}
+.i6{transform:rotate(234deg);}
+.i7{transform:rotate(270deg);}
+.i8{transform:rotate(306deg);}
+.i9{transform:rotate(342deg);}
+
+.pointer{
+    position:absolute;
+    top: calc(var(--wheel-size) / 2 - var(--pointer-height));
+    left:50%;
+    width: calc(var(--wheel-size) * 0.017);
+    height: var(--pointer-height);
+    margin-left: calc(var(--wheel-size) * -0.0085);
+    background: linear-gradient(180deg, #212121, #424242);
+    border-radius:3px;
+    transform-origin:center bottom;
+    z-index:20;
+    transition:transform 20s cubic-bezier(0.1, 0.9, 0.2, 1);
+    transform:rotate(0deg);
+    box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+}
+.pointer::before{
+    content:"";
+    position:absolute;
+    top: calc(var(--wheel-size) * -0.033);
+    left:50%;
+    transform:translateX(-50%);
+    border-left: calc(var(--wheel-size) * 0.03) solid transparent;
+    border-right: calc(var(--wheel-size) * 0.03) solid transparent;
+    border-bottom: calc(var(--wheel-size) * 0.047) solid #212121;
+}
+
+.start-btn{
+    position:absolute;
+    top:50%;
+    left:50%;
+    transform:translate(-50%, -50%);
+    width: var(--btn-size);
+    height: var(--btn-size);
+    border-radius:50%;
+    border: 2px solid #8d6e63;
+    background: linear-gradient(145deg, #ffffff, #f5f5f5);
+    font-size: calc(var(--btn-size) * 0.23);
+    font-weight:bold;
+    color:#3e2723;
+    box-shadow: 
+        0 4px 12px rgba(0,0,0,0.2),
+        inset 0 1px 2px rgba(255,255,255,0.8);
+    z-index:20;
+    cursor:pointer;
+    font-family: "SimSun", "宋体", serif;
+}
+.start-btn:active{
+    background: linear-gradient(145deg, #f5f5f5, #eeeeee);
+    box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+}
+.start-btn:disabled{
+    opacity:0.7;
+    cursor:not-allowed;
+}
+
+.result{
+    margin-top: clamp(20px, 4vh, 30px);
+    font-size: clamp(16px, 5vw, 20px);
+    font-weight:bold;
+    min-height: clamp(24px, 6vw, 28px);
+    z-index:10;
+    position:relative;
+    font-family: "SimSun", "宋体", serif;
+    color:#fff;
+    text-shadow: 0 2px 8px rgba(0,0,0,0.4);
+    text-align:center;
+    max-width: 90vw;
+    word-break: break-all;
+}
+
+.season-name{
+    margin-top: clamp(10px, 2vh, 14px);
+    font-size: clamp(18px, 6vw, 24px);
+    font-weight:bold;
+    letter-spacing: clamp(4px, 1vw, 8px);
+    height: clamp(26px, 7vw, 32px);
+    z-index:10;
+    position:relative;
+    font-family: "SimSun", "宋体", serif;
+    color:#fff;
+    text-shadow: 0 2px 12px rgba(0,0,0,0.5);
+    opacity: 0.95;
+}
+</style>
+</head>
+<body>
+
+<div class="fall-container" id="fallBox"></div>
+
+<div class="wheel-box">
+    <div class="wheel" id="wheel">
+        <div class="item i0"></div>
+        <div class="item i1"></div>
+        <div class="item i2"></div>
+        <div class="item i3"></div>
+        <div class="item i4"></div>
+        <div class="item i5"></div>
+        <div class="item i6"></div>
+        <div class="item i7"></div>
+        <div class="item i8"></div>
+        <div class="item i9"></div>
+    </div>
+    <div class="pointer" id="pointer"></div>
+    <button class="start-btn" id="startBtn">开始</button>
+</div>
+
+<div class="season-name" id="seasonName"></div>
+<div class="result" id="result"></div>
+
+<script>
+const wheel = document.getElementById('wheel');
+const pointer = document.getElementById('pointer');
+const startBtn = document.getElementById('startBtn');
+const resultText = document.getElementById('result');
+const fallBox = document.getElementById('fallBox');
+const seasonName = document.getElementById('seasonName');
+const itemElements = document.querySelectorAll('.item');
+
+// 固定选项池
+const optionPool = [
+    "看看你（宝）",
+    "想一直看着你（乖）",
+    "抱抱（宝、乖）",
+    "亲亲脸（乖）",
+    "缠着你走一圈（宝）",
+    "吃东西（宝）",
+    "亲对方一下 对方指定位置（宝）",
+    "撒个娇（乖）",
+    "想干什么就干什么（宝）",
+    "在家不出去（共同）"
+];
+
+// 高概率配置
+const HIGH_PROB_OPTION = "在家不出去（共同）";
+const HIGH_WEIGHT = 9;
+const NORMAL_WEIGHT = 1;
+
+const perAngle = 360 / optionPool.length;
+let totalAngle = 0;
+let isRunning = false;
+let fallInterval = null;
+let stopFallTimer = null;
+let resultTimer = null;
+let currentOptions = [];
+
+const seasons = [
+    { name: "春", class: "spring", fallItems: ["sakura"] },
+    { name: "夏", class: "summer", fallItems: ["leaf-summer"] },
+    { name: "秋", class: "autumn", fallItems: ["maple-leaf"] },
+    { name: "冬", class: "winter", fallItems: ["snow-big", "snow-small"] }
+];
+
+// Fisher-Yates 洗牌算法
+function shuffleArray(arr){
+    const newArr = [...arr];
+    for(let i = newArr.length - 1; i > 0; i--){
+        const j = Math.floor(Math.random() * (i + 1));
+        [newArr[i], newArr[j]] = [newArr[j], newArr[i]];
+    }
+    return newArr;
+}
+
+// 加权随机获取目标索引
+function getWeightedRandomIndex(options){
+    const weights = options.map(item => 
+        item === HIGH_PROB_OPTION ? HIGH_WEIGHT : NORMAL_WEIGHT
+    );
+    const totalWeight = weights.reduce((a, b) => a + b, 0);
+    let random = Math.random() * totalWeight;
+    
+    for(let i = 0; i < weights.length; i++){
+        random -= weights[i];
+        if(random <= 0) return i;
+    }
+    return weights.length - 1;
+}
+
+// 更新转盘文字
+function updateWheelItems(options){
+    itemElements.forEach((el, index) => {
+        el.innerText = options[index];
+    });
+    // 强制重绘确保文字更新
+    void wheel.offsetWidth;
+}
+
+// 彻底清理所有定时器
+function clearAllTimers(){
+    if(fallInterval){
+        clearInterval(fallInterval);
+        fallInterval = null;
+    }
+    if(stopFallTimer){
+        clearTimeout(stopFallTimer);
+        stopFallTimer = null;
+    }
+    if(resultTimer){
+        clearTimeout(resultTimer);
+        resultTimer = null;
+    }
+}
+
+function clearAllFall(){
+    clearAllTimers();
+    while(fallBox.firstChild){
+        fallBox.removeChild(fallBox.firstChild);
+    }
+}
+
+function clearSeasonClass(){
+    document.body.classList.remove("spring", "summer", "autumn", "winter");
+}
+
+function getRandomSeason(){
+    return seasons[Math.floor(Math.random() * seasons.length)];
+}
+
+function createFallItem(season){
+    const itemType = season.fallItems[Math.floor(Math.random() * season.fallItems.length)];
+    const item = document.createElement('div');
+    item.className = itemType;
+    item.style.left = Math.random() * 100 + '%';
+
+    const baseSize = {
+        "sakura": 13,
+        "leaf-summer": 15,
+        "maple-leaf": 17,
+        "snow-big": 9,
+        "snow-small": 4
+    }[itemType] || 10;
+
+    const sizeVar = baseSize * (Math.random() * 0.5 + 0.75);
+    item.style.width = sizeVar + 'px';
+    item.style.height = sizeVar + 'px';
+
+    const duration = Math.random() * 6 + 5;
+    item.style.animationDuration = duration + 's';
+
+    fallBox.appendChild(item);
+    
+    setTimeout(()=>{
+        if(item.parentNode){
+            item.parentNode.removeChild(item);
+        }
+    }, duration * 1000 + 500);
+}
+
+function startFall(season){
+    clearAllFall();
+    fallInterval = setInterval(()=>{
+        createFallItem(season);
+    }, 130);
+    
+    stopFallTimer = setTimeout(()=>{
+        clearInterval(fallInterval);
+        fallInterval = null;
+    }, 20000);
+}
+
+// 初始化
+currentOptions = shuffleArray(optionPool);
+updateWheelItems(currentOptions);
+
+startBtn.addEventListener('click', ()=>{
+    if(isRunning) return;
+    isRunning = true;
+    startBtn.disabled = true;
+    resultText.innerText = "";
+
+    // 打乱选项并更新转盘
+    currentOptions = shuffleArray(optionPool);
+    updateWheelItems(currentOptions);
+
+    // 清理旧状态
+    clearAllFall();
+    clearSeasonClass();
+
+    // 随机季节
+    const season = getRandomSeason();
+    document.body.classList.add(season.class);
+    seasonName.innerText = season.name;
+
+    startFall(season);
+
+    // 计算目标角度：30整圈 + 目标扇区中心
+    const targetIndex = getWeightedRandomIndex(currentOptions);
+    const targetAngle = 360 * 30 + targetIndex * perAngle + perAngle / 2;
+    totalAngle += targetAngle;
+
+    // 强制重绘后开始旋转
+    void pointer.offsetWidth;
+    pointer.style.transform = `rotate(${totalAngle}deg)`;
+
+    resultTimer = setTimeout(()=>{
+        resultText.innerText = "结果：" + currentOptions[targetIndex];
+        isRunning = false;
+        startBtn.disabled = false;
+    }, 20000);
+});
+</script>
+
+</body>
+</html>
